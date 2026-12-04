@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>授業まとめ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="授業まとめ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#FFD600">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+/* One narrow phone column: yellow band, urgent cards, weekly grid, deadline list, bottom tabs. */
+:root {
+  color-scheme: light;
+  --band: #FFD600; --salmon: #FF9E9E; --sky: #A5D0FF; --teal: #80D4CC;
+  --empty: #F0F6FD; --urgent: #D93A3A; --ink: #1F1F1F; --muted: #5F5E5A;
+  --line: #DDDDDD; --link: #0A6FE0; --paper: #FFFFFF;
+  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 14px; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+a { color: inherit; text-decoration: none; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--band); padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+.top-in, main { max-width: 560px; margin: 0 auto; }
+.top-in { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.date { font-size: 19px; font-weight: 600; margin: 0; }
+.sub { font-size: 13px; margin: 1px 0 0; }
+.reload { appearance: none; background: none; border: 1px solid var(--ink); border-radius: 8px; color: var(--ink); font: inherit; font-size: 13px; padding: 6px 10px; cursor: pointer; flex: none; }
+main { display: flex; flex-direction: column; gap: 8px; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(84px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.card { display: block; border-radius: 10px; padding: 9px 12px; font-size: 15px; line-height: 1.35; }
+.card small { display: block; font-size: 12px; }
+.alert { background: var(--urgent); color: #fff; }
+.note { background: var(--empty); color: var(--ink); font-size: 13px; }
+.next { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.room { background: #fff; border-radius: 6px; padding: 3px 7px; font-size: 12px; flex: none; }
+.grid { display: grid; gap: 3px; text-align: center; font-size: 13px; }
+.h { background: var(--band); border-radius: 6px; min-height: 26px; display: flex; align-items: center; justify-content: center; }
+.h.today { background: var(--ink); color: var(--band); }
+.h.blank { background: none; }
+.cell { min-height: 58px; border-radius: 6px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cell.none { background: var(--empty); }
+.c { position: relative; flex: 1; border-radius: 6px; padding: 4px 3px 3px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 2px; min-width: 0; line-height: 1.15; }
+.c.small { justify-content: center; font-size: 12px; padding: 2px; }
+.c small { background: #fff; border-radius: 4px; font-size: 11px; width: 100%; white-space: nowrap; overflow: hidden; }
+.salmon { background: var(--salmon); } .sky { background: var(--sky); } .teal { background: var(--teal); }
+.c.nextup { outline: 2px solid var(--ink); outline-offset: -2px; }
+.c.work::after { content: ""; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--urgent); border: 1.5px solid #fff; }
+.label { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+.row { display: flex; align-items: center; gap: 8px; padding-block: 6px; border-top: .5px solid var(--line); }
+.bar { width: 5px; height: 30px; border-radius: 2px; flex: none; }
+.tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.tx small { display: block; font-size: 12px; color: var(--muted); }
+.chip { font-size: 12px; border-radius: 999px; padding: 3px 8px; flex: none; background: var(--empty); font-variant-numeric: tabular-nums; }
+.chip.soon { background: var(--band); }
+.chip.now { background: var(--urgent); color: #fff; }
+.foot { font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
+.more { appearance: none; background: none; border: 0; color: var(--link); font: inherit; font-size: 13px; padding: 8px 2px; text-align: left; cursor: pointer; }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--paper); border-top: .5px solid var(--line); padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.tabs-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+.tab { appearance: none; background: none; border: 0; color: var(--muted); font: inherit; font-size: 11px; padding: 7px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+.tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab[aria-current="page"] { color: var(--link); font-weight: 600; }
+.badge { background: var(--urgent); color: #fff; border-radius: 999px; font-size: 10px; line-height: 1; padding: 2px 5px; margin-left: 3px; }
+.linkrow { display: flex; justify-content: space-between; align-items: center; padding-block: 11px; border-top: .5px solid var(--line); font-size: 15px; }
+.linkrow span { color: var(--muted); font-size: 13px; }
+.unlock { display: flex; flex-direction: column; gap: 10px; padding-top: 24px; }
+.unlock input { font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; width: 100%; }
+.unlock button, .plain { appearance: none; background: var(--link); color: #fff; border: 0; border-radius: 10px; font: inherit; font-size: 16px; padding: 11px; cursor: pointer; }
+.plain { background: var(--empty); color: var(--ink); font-size: 14px; padding: 9px; }
+.err { color: var(--urgent); font-size: 13px; min-height: 1em; margin: 0; }
+a.card:active, a.c:active, a.row:active, .more:active, .tab:active, .reload:active, .linkrow:active { opacity: .65; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div><p class="date" id="date">授業まとめ</p><p class="sub" id="sub">読み込み中</p></div>
+  <button class="reload" id="reload" type="button">更新</button>
+</div></div>
+<main id="main"></main>
+<nav class="tabs" id="tabs" aria-label="画面の切り替え"><div class="tabs-in">
+  <button class="tab" type="button" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>ホーム</button>
+  <button class="tab" type="button" data-view="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg><span id="tasks-label">課題</span></button>
+  <button class="tab" type="button" data-view="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>その他</button>
+</div></nav>
+
+<script>
+const JST = 9 * 3600e3, DAY = 86400e3, ITERATIONS = 200000;
+const UTOL = "https://utol.ecc.u-tokyo.ac.jp";
+const PERIODS = { 1: [525, 615], 2: [625, 715], 3: [795, 885], 4: [910, 1000], 5: [1025, 1115], 6: [1125, 1215], 7: [1225, 1315] };
+const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
+const VIEWS = ["home", "tasks", "info"];
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+let data = null, note = null, view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+try { data = JSON.parse(store.get("data") || "null"); } catch (e) {}
+
+const jst = d => new Date(d.getTime() + JST);
+const dayStart = d => { const j = jst(d); return new Date(Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate()) - JST); };
+const weekday = d => (jst(d).getUTCDay() + 6) % 7 + 1;
+const minutes = d => { const j = jst(d); return j.getUTCHours() * 60 + j.getUTCMinutes(); };
+const pad = n => String(n).padStart(2, "0");
+const shortTime = d => {
+  const j = jst(d);
+  if (j.getUTCHours() === 0 && j.getUTCMinutes() === 0) { const p = jst(new Date(d.getTime() - 1000)); return `${p.getUTCMonth() + 1}/${p.getUTCDate()} 24:00`; }
+  return `${j.getUTCMonth() + 1}/${j.getUTCDate()} ${j.getUTCHours()}:${pad(j.getUTCMinutes())}`;
+};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const link = (href, cls) => { const a = el("a", cls); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; };
+const courseURL = id => `${UTOL}/lms/course?idnumber=${encodeURIComponent(id)}`;
+const colorClass = c => ["salmon", "sky", "teal"].includes(c) ? c : "salmon";
+
+async function decrypt(buffer, pass) {
+  const bytes = new Uint8Array(buffer);
+  if (new TextDecoder().decode(bytes.slice(0, 8)) !== "Salted__") throw new Error("format");
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes.slice(8, 16), iterations: ITERATIONS }, base, 384));
+  const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-CBC", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-CBC", iv: bits.slice(32, 48) }, key, bytes.slice(16));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+async function refresh(pass) {
+  pass = pass || store.get("pass");
+  if (!pass) { render(); return false; }
+  try {
+    const res = await fetch(`data.enc?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("http");
+    data = await decrypt(await res.arrayBuffer(), pass);
+    store.set("pass", pass);
+    store.set("data", JSON.stringify(data));
+    note = null;
+    render();
+    return true;
+  } catch (e) {
+    if (e && e.name === "OperationError") { note = "合言葉が違います。"; if (!store.get("pass") || pass !== store.get("pass")) { render(); return false; } }
+    note = data ? "最新の情報を読み込めませんでした。前回の内容を表示しています。" : "読み込めませんでした。通信を確認して「更新」を押してください。";
+    render();
+    return false;
+  }
+}
+
+function nextClass(slots, now) {
+  const today = weekday(now), mins = minutes(now);
+  for (let off = 0; off < 7; off++) {
+    const day = (today - 1 + off) % 7 + 1;
+    const here = slots.filter(s => s.day === day && (off > 0 || (PERIODS[s.period] && PERIODS[s.period][1] > mins))).sort((a, b) => a.period - b.period);
+    if (here.length) return { slot: here[0], off };
+  }
+  return null;
+}
+
+function renderUnlock(main) {
+  document.getElementById("tabs").hidden = true;
+  document.getElementById("reload").hidden = true;
+  document.getElementById("date").textContent = "授業まとめ";
+  document.getElementById("sub").textContent = "最初に合言葉を入れてください";
+  const form = el("form", "unlock");
+  const input = el("input");
+  input.id = "pass"; input.type = "password"; input.autocomplete = "current-password"; input.placeholder = "xxxx-xxxx-xxxx-xxxx"; input.autocapitalize = "off";
+  const err = el("p", "err", note || "");
+  const button = el("button", "", "開く"); button.type = "submit";
+  form.append(el("label", "", "合言葉"), input, err, button);
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const value = input.value.trim().toLowerCase();
+    if (!value) { err.textContent = "合言葉を入れてください。"; return; }
+    button.disabled = true; err.textContent = "確認しています…";
+    const ok = await refresh(value);
+    if (!ok) { button.disabled = false; }
+  });
+  main.append(form);
+}
+
+function renderGrid(main, slots, now, workCourses, next) {
+  const days = slots.some(s => s.day === 6) ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
+  const ps = slots.map(s => s.period), lo = Math.min(...ps), hi = Math.max(...ps);
+  const grid = el("div", "grid");
+  grid.style.gridTemplateColumns = `26px repeat(${days.length}, minmax(0, 1fr))`;
+  grid.append(el("div", "h blank"));
+  const today = weekday(now);
+  for (const d of days) grid.append(el("div", "h" + (d === today ? " today" : ""), DAYS[d - 1]));
+  for (let p = lo; p <= hi; p++) {
+    grid.append(el("div", "h", String(p)));
+    for (const d of days) {
+      const here = slots.filter(s => s.day === d && s.period === p);
+      const cell = el("div", "cell" + (here.length ? "" : " none"));
+      for (const s of here) {
+        const flags = (here.length > 1 ? " small" : "") + (next && next.slot === s ? " nextup" : "") + (workCourses.has(s.name) ? " work" : "");
+        const a = link(courseURL(s.courseID), `c ${colorClass(s.color)}${flags}`);
+        a.setAttribute("aria-label", `${s.name}のUTOLページを開く`);
+        a.append(el("span", "", s.short || s.name.slice(0, 3)));
+        if (s.room && here.length === 1) a.append(el("small", "", s.room));
+        cell.append(a);
+      }
+      grid.append(cell);
+    }
+  }
+  main.append(grid);
+}
+
+function render() {
+  const main = document.getElementById("main");
+  main.replaceChildren();
+  if (!data || !store.get("pass")) { renderUnlock(main); return; }
+  document.getElementById("tabs").hidden = false;
+  document.getElementById("reload").hidden = false;
+
+  const now = new Date(), j = jst(now);
+  const dateText = `${j.getUTCMonth() + 1}月${j.getUTCDate()}日 ${DAYS[weekday(now) - 1]}曜`;
+  document.getElementById("date").textContent = view === "tasks" ? "課題" : view === "info" ? "その他" : dateText;
+  document.querySelectorAll(".tab").forEach(t => t.dataset.view === view ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
+
+  const slots = data.slots || [];
+  const colorOf = name => colorClass((slots.find(s => s.name === name) || {}).color);
+  const work = (data.work || []).map(w => ({ ...w, deadline: new Date(w.deadline) })).filter(w => w.deadline > now);
+  const soon = work.filter(w => w.deadline - now <= 21 * DAY);
+  const tomorrow = new Date(dayStart(now).getTime() + DAY);
+  const today = soon.filter(w => w.deadline <= tomorrow);
+  const later = soon.filter(w => w.deadline > tomorrow);
+  document.getElementById("sub").textContent = `未提出 ${soon.length}件`;
+  const tasksLabel = document.getElementById("tasks-label");
+  tasksLabel.textContent = "課題";
+  if (today.length) tasksLabel.append(el("span", "badge", String(today.length)));
+
+  const deadlineRow = w => {
+    const days = Math.round((dayStart(new Date(w.deadline.getTime() - 1000)) - dayStart(now)) / DAY);
+    const row = link(`${UTOL}/lms/task`, "row");
+    const tx = el("span", "tx", w.title);
+    tx.append(el("small", "", `${w.course} ${shortTime(w.deadline)}`));
+    const chip = days <= 0 ? el("span", "chip now", "今日") : el("span", "chip" + (days <= 3 ? " soon" : ""), `あと${days}日`);
+    row.append(el("span", `bar ${colorOf(w.course)}`), tx, chip);
+    return row;
+  };
+
+  if (note) main.append(el("div", "card note", note));
+  if (data.relogin) {
+    const a = link(UTOL, "card alert");
+    a.append(el("small", "", "読み取りが止まっています"), document.createTextNode(data.relogin));
+    main.append(a);
+  }
+
+  if (view === "tasks") {
+    if (!soon.length) main.append(el("div", "card note", "21日以内の未提出の課題はありません。"));
+    soon.forEach(w => main.append(deadlineRow(w)));
+    const notices = data.notices || [];
+    if (notices.length) {
+      main.append(el("p", "label", "授業の連絡"));
+      for (const n of notices) {
+        const row = el("div", "row");
+        const date = jst(new Date(n.date.length === 10 ? n.date + "T00:00:00+09:00" : n.date));
+        const tx = el("span", "tx", n.title.replace(/^【UTOL】\s*/, ""));
+        tx.append(el("small", "", `${date.getUTCMonth() + 1}/${date.getUTCDate()}`));
+        row.append(tx);
+        main.append(row);
+      }
+    }
+    return;
+  }
+
+  if (view === "info") {
+    const add = (href, label) => { const a = link(href, "linkrow"); a.append(document.createTextNode(label), el("span", "", "開く")); main.append(a); };
+    add(UTOL, "UTOL");
+    add(`${UTOL}/lms/task`, "提出状況一覧");
+    add(`${UTOL}/lms/course/information/list`, "お知らせ一覧");
+    const last = data.sync && data.sync.lastOk ? new Date(data.sync.lastOk) : null;
+    main.append(el("p", "foot", last ? `最終読み取り ${shortTime(last)}（Mac）` : "最終読み取りの記録はまだありません。"));
+    main.append(el("p", "foot", "読み取りは、Macの定期タスクが12時と18時ごろに行います。"));
+    const forget = el("button", "plain", "この端末の合言葉を消す");
+    forget.type = "button";
+    forget.addEventListener("click", () => { store.del("pass"); store.del("data"); data = null; note = null; render(); });
+    main.append(forget);
+    return;
+  }
+
+  for (const item of data.attendance || []) {
+    const a = link(`${UTOL}/lms/task`, "card alert");
+    a.append(el("small", "", "オンライン出席"), document.createTextNode(item.title.replace(/^【出席】\s*/, "")));
+    main.append(a);
+  }
+  for (const w of today) {
+    const a = link(`${UTOL}/lms/task`, "card alert");
+    a.append(el("small", "", `今日${shortTime(w.deadline).split(" ")[1]}まで`), document.createTextNode(`${w.course} ${w.title}`));
+    main.append(a);
+  }
+  if (slots.length) {
+    const next = nextClass(slots, now);
+    if (next) {
+      const a = link(courseURL(next.slot.courseID), `card next ${colorClass(next.slot.color)}`);
+      const text = el("div");
+      const when = next.off === 0 ? "" : next.off === 1 ? "明日 " : `${DAYS[next.slot.day - 1]}曜 `;
+      const start = (PERIODS[next.slot.period] || [0])[0];
+      text.append(el("small", "", `次の授業 ${when}${next.slot.period}限 ${Math.floor(start / 60)}:${pad(start % 60)}`), document.createTextNode(next.slot.name));
+      a.append(text);
+      if (next.slot.room) a.append(el("span", "room", next.slot.room));
+      main.append(a);
+    }
+    renderGrid(main, slots, now, new Set(soon.map(w => w.course)), next);
+  }
+  main.append(el("p", "label", "もうすぐの締切"));
+  if (!later.length) main.append(el("p", "foot", "21日以内の締切は他にありません。"));
+  later.slice(0, 3).forEach(w => main.append(deadlineRow(w)));
+  if (later.length > 3) {
+    const more = el("button", "more", `すべての課題を見る（${soon.length}件）`);
+    more.type = "button";
+    more.addEventListener("click", () => show("tasks"));
+    main.append(more);
+  }
+}
+
+function show(next) {
+  view = next;
+  try { history.replaceState(null, "", "#" + next); } catch (e) {}
+  window.scrollTo(0, 0);
+  render();
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => show(t.dataset.view)));
+document.getElementById("reload").addEventListener("click", () => refresh());
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+setInterval(render, 60000);
+render();
+refresh();
+</script>
+</body>
+</html>
